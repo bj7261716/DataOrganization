@@ -1,0 +1,279 @@
+# 通用資料整理系統 - 設定檔範例
+# 複製此檔案為 config.yaml 並根據你的需求修改
+
+# ========================================
+# 系統設定
+# ========================================
+system:
+  # 資料庫設定
+  database: "sqlite:///data_organizer.db"  # SQLite本地資料庫
+  # database: "postgresql://user:password@localhost/organizer"  # PostgreSQL（企業級）
+
+  # 快取目錄（儲存縮圖、暫存檔等）
+  cache_dir: "./cache"
+
+  # 日誌層級：DEBUG, INFO, WARNING, ERROR
+  log_level: "INFO"
+  log_file: "./logs/organizer.log"
+
+  # 執行緒數（並行處理）
+  max_workers: 4
+
+# ========================================
+# 掃描器設定
+# ========================================
+scanner:
+  # 要監控的目錄清單
+  watch_directories:
+    - "D:\\Documents"
+    - "D:\\Photos"
+    - "D:\\Downloads"
+    # - "C:\\Users\\YourName\\Desktop"
+
+  # 排除的檔案模式（不掃描）
+  exclude_patterns:
+    - ".*"           # 隱藏檔案
+    - "Thumbs.db"
+    - "desktop.ini"
+    - ".DS_Store"
+    - "*.tmp"
+    - "*.temp"
+    - "~$*"          # Office暫存檔
+    - "*.lnk"        # Windows捷徑
+    - "System Volume Information"
+    - "$RECYCLE.BIN"
+
+  # 排除的目錄（不遞迴掃描）
+  exclude_directories:
+    - "node_modules"
+    - ".git"
+    - "__pycache__"
+    - "cache"
+    - "temp"
+
+  # 完整掃描間隔（秒）
+  full_scan_interval: 86400  # 24小時
+
+  # 是否啟用即時監控
+  enable_realtime_watch: true
+
+  # 單個檔案大小限制（MB）- 超過此大小的檔案跳過內容分析
+  max_file_size_for_analysis: 100
+
+# ========================================
+# 分析器設定
+# ========================================
+analyzer:
+  # OCR文字辨識
+  enable_ocr: true
+  ocr_languages: ["chi_tra", "eng"]  # 繁體中文、英文
+  ocr_confidence_threshold: 60  # 辨識信心度閾值（0-100）
+
+  # 圖像辨識（需要AI模型，預設關閉）
+  enable_image_recognition: false
+  image_recognition_model: "clip"  # 可選：clip, blip
+
+  # 中繼資料提取
+  extract_exif: true              # 提取圖片EXIF
+  extract_office_metadata: true   # 提取Office文件中繼資料
+  extract_video_metadata: true    # 提取影片中繼資料
+  extract_audio_metadata: true    # 提取音訊中繼資料
+
+  # 檔案雜湊（用於重複偵測）
+  enable_hash_calculation: true
+  hash_algorithm: "sha256"  # md5, sha1, sha256
+
+  # 縮圖產生
+  generate_thumbnails: true
+  thumbnail_size: [200, 200]
+
+# ========================================
+# 整理器設定
+# ========================================
+organizer:
+  # 整理模式
+  # - virtual: 建立符號連結（推薦，不移動原檔案）
+  # - copy: 複製檔案到新位置
+  # - move: 移動檔案（慎用）
+  mode: "virtual"
+
+  # 輸出目錄（整理後的虛擬視圖）
+  output_directory: "D:\\OrganizedData"
+
+  # 資料夾結構模式
+  # - multi-dimension: 多維度分類（按類型、時間、主題等）
+  # - single-tree: 單一資料夾樹
+  folder_structure: "multi-dimension"
+
+  # 啟用的分類維度
+  dimensions:
+    - "type"       # 檔案類型
+    - "date"       # 時間
+    - "category"   # 主題分類
+    - "tags"       # 標籤
+    # - "project"  # 專案（可選）
+    # - "source"   # 來源裝置（可選）
+
+  # 時間維度的格式
+  date_format: "YYYY/MM_MonthName"  # 例如：2025/03_March
+  # 其他選項：
+  # - "YYYY-MM-DD"
+  # - "YYYY/MM"
+  # - "YYYY/QQ"  (按季度)
+
+  # 檔名衝突處理
+  # - skip: 跳過
+  # - rename: 自動重新命名（新增數字後綴）
+  # - overwrite: 覆寫（慎用）
+  conflict_resolution: "rename"
+
+# ========================================
+# 重複檔案偵測
+# ========================================
+duplicate_detection:
+  enabled: true
+
+  # 偵測方法
+  # - exact: 精確比對（檔案雜湊）
+  # - similar: 相似偵測（僅圖片，使用感知雜湊）
+  method: "exact"
+
+  # 相似度閾值（0-100，僅用於similar模式）
+  similarity_threshold: 95
+
+  # 重複檔案處理
+  # - mark: 僅標記，不移動
+  # - move_to_folder: 移動到指定資料夾
+  action: "mark"
+  duplicate_folder: "./Duplicates"
+
+# ========================================
+# 規則引擎
+# ========================================
+rules:
+  # 規則檔案路徑
+  rules_file: "./rules.yaml"
+
+  # 規則執行模式
+  # - auto: 自動套用所有規則
+  # - manual: 需要使用者確認
+  # - hybrid: 低信心度規則需要確認
+  execution_mode: "hybrid"
+
+  # 自動規則的最低信心度（0-1）
+  auto_apply_threshold: 0.8
+
+# ========================================
+# 使用者介面
+# ========================================
+ui:
+  # Web介面
+  enable_web_interface: true
+  web_host: "0.0.0.0"
+  web_port: 8080
+  web_debug: false
+
+  # CLI介面
+  enable_cli: true
+
+  # 每頁顯示數量
+  items_per_page: 50
+
+  # 主題
+  theme: "dark"  # light, dark
+
+# ========================================
+# 搜尋引擎
+# ========================================
+search:
+  # 啟用全文搜尋
+  enable_fulltext_search: true
+
+  # 搜尋引擎
+  # - sqlite_fts: SQLite全文搜尋（簡單）
+  # - whoosh: Whoosh搜尋引擎（推薦）
+  # - elasticsearch: Elasticsearch（企業級）
+  engine: "whoosh"
+
+  # 索引更新間隔（秒）
+  index_update_interval: 300
+
+  # 索引的檔案類型
+  indexed_extensions:
+    - ".txt"
+    - ".md"
+    - ".pdf"
+    - ".docx"
+    - ".xlsx"
+
+# ========================================
+# 效能最佳化
+# ========================================
+performance:
+  # 批次處理大小
+  batch_size: 100
+
+  # 快取過期時間（秒）
+  cache_ttl: 3600
+
+  # 資料庫連線池大小
+  db_pool_size: 5
+
+  # 非同步任務佇列（需要Redis）
+  enable_task_queue: false
+  redis_url: "redis://localhost:6379/0"
+
+# ========================================
+# 安全和隱私
+# ========================================
+security:
+  # 唯讀模式（不修改原檔案）
+  readonly_mode: true
+
+  # 敏感資料夾（不掃描）
+  sensitive_directories:
+    - "D:\\Private"
+    - "C:\\Users\\YourName\\AppData"
+
+  # 操作日誌
+  enable_audit_log: true
+  audit_log_file: "./logs/audit.log"
+
+  # 備份
+  auto_backup_database: true
+  backup_interval_days: 7
+  backup_directory: "./backups"
+
+# ========================================
+# 外掛（進階功能）
+# ========================================
+plugins:
+  enabled: false
+  plugin_directory: "./plugins"
+
+  # 啟用的外掛清單
+  active_plugins: []
+    # - "cloud_sync"
+    # - "ai_tagging"
+    # - "custom_analyzer"
+
+# ========================================
+# 通知
+# ========================================
+notifications:
+  # 啟用桌面通知
+  enable_desktop_notifications: true
+
+  # 通知事件
+  notify_on:
+    - "scan_complete"
+    - "duplicate_found"
+    - "error"
+
+  # 電子郵件通知（可選）
+  enable_email_notifications: false
+  email_smtp_server: "smtp.gmail.com"
+  email_smtp_port: 587
+  email_from: "your_email@gmail.com"
+  email_to: "your_email@gmail.com"
+  email_password: "your_password"

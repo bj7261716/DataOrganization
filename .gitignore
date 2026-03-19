@@ -1,0 +1,59 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+ENV/
+env/
+.venv
+
+# 資料庫
+*.db
+*.sqlite
+*.sqlite3
+
+# 日誌
+logs/
+*.log
+
+# 快取
+cache/
+*.cache
+
+# 設定檔（個人化設定不加入版控）
+config.yaml
+rules.yaml
+
+# 備份
+backups/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 系統檔案
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 輸出目錄
+OrganizedData/
+output/
+
+# 測試覆蓋率
+.coverage
+htmlcov/
+
+# 分發 / 打包
+dist/
+build/
+*.egg-info/
+
+# 測試資料和截圖（包含機密資料）
+Test/
+截圖/

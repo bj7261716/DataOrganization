@@ -1,0 +1,518 @@
+# 分類規則設定檔
+# 此檔案定義自動分類和標籤規則
+
+# ========================================
+# 檔案類型分類規則
+# ========================================
+file_type_rules:
+  Documents:
+    name: "文件"
+    extensions:
+      - ".pdf"
+      - ".doc"
+      - ".docx"
+      - ".txt"
+      - ".rtf"
+      - ".odt"
+      - ".pages"
+    icon: "📄"
+    color: "#3B82F6"
+
+  Spreadsheets:
+    name: "試算表"
+    extensions:
+      - ".xls"
+      - ".xlsx"
+      - ".csv"
+      - ".ods"
+      - ".numbers"
+    icon: "📊"
+    color: "#10B981"
+
+  Presentations:
+    name: "簡報"
+    extensions:
+      - ".ppt"
+      - ".pptx"
+      - ".key"
+      - ".odp"
+    icon: "📊"
+    color: "#F59E0B"
+
+  Photos:
+    name: "照片"
+    extensions:
+      - ".jpg"
+      - ".jpeg"
+      - ".png"
+      - ".gif"
+      - ".heic"
+      - ".heif"
+      - ".raw"
+      - ".cr2"
+      - ".nef"
+      - ".arw"
+    icon: "🖼️"
+    color: "#EC4899"
+
+  Videos:
+    name: "影片"
+    extensions:
+      - ".mp4"
+      - ".avi"
+      - ".mov"
+      - ".mkv"
+      - ".wmv"
+      - ".flv"
+      - ".m4v"
+      - ".webm"
+    icon: "🎬"
+    color: "#8B5CF6"
+
+  Music:
+    name: "音樂"
+    extensions:
+      - ".mp3"
+      - ".wav"
+      - ".flac"
+      - ".aac"
+      - ".m4a"
+      - ".ogg"
+      - ".wma"
+    icon: "🎵"
+    color: "#06B6D4"
+
+  Archives:
+    name: "壓縮檔"
+    extensions:
+      - ".zip"
+      - ".rar"
+      - ".7z"
+      - ".tar"
+      - ".gz"
+      - ".bz2"
+      - ".xz"
+    icon: "📦"
+    color: "#6B7280"
+
+  Code:
+    name: "程式碼"
+    extensions:
+      - ".py"
+      - ".js"
+      - ".ts"
+      - ".java"
+      - ".cpp"
+      - ".c"
+      - ".h"
+      - ".html"
+      - ".css"
+      - ".php"
+      - ".rb"
+      - ".go"
+      - ".rs"
+      - ".swift"
+    icon: "💻"
+    color: "#14B8A6"
+
+  Ebooks:
+    name: "電子書"
+    extensions:
+      - ".epub"
+      - ".mobi"
+      - ".azw"
+      - ".azw3"
+      - ".fb2"
+    icon: "📚"
+    color: "#A855F7"
+
+  Design:
+    name: "設計檔案"
+    extensions:
+      - ".psd"
+      - ".ai"
+      - ".sketch"
+      - ".fig"
+      - ".xd"
+      - ".indd"
+    icon: "🎨"
+    color: "#EF4444"
+
+# ========================================
+# 自動分類規則
+# ========================================
+auto_classification_rules:
+  # 工作相關文件
+  - name: "工作文件"
+    priority: 10
+    enabled: true
+    conditions:
+      any_of:
+        - path_contains: ["work", "office", "project", "工作", "專案"]
+        - filename_contains: ["會議", "報告", "提案", "meeting", "report", "proposal"]
+        - content_contains: ["合約", "協議", "contract", "agreement"]
+    actions:
+      - set_category: "Work"
+      - add_tags: ["工作"]
+    confidence: 0.85
+
+  # 個人照片（基於EXIF）
+  - name: "個人照片"
+    priority: 8
+    enabled: true
+    conditions:
+      all_of:
+        - file_type: "image"
+        - has_exif_data: true
+        - exif_camera_exists: true
+    actions:
+      - set_category: "Personal/Photos"
+      - organize_by_date: true
+      - add_tags: ["照片"]
+    confidence: 0.9
+
+  # 舊照片歸檔
+  - name: "舊照片歸檔"
+    priority: 6
+    enabled: true
+    conditions:
+      all_of:
+        - file_type: "image"
+        - date_taken_before: "2020-01-01"
+    actions:
+      - set_category: "Photos/Archive"
+      - add_tags: ["舊照片", "歸檔"]
+    confidence: 0.95
+
+  # 截圖辨識
+  - name: "截圖辨識"
+    priority: 9
+    enabled: true
+    conditions:
+      any_of:
+        - filename_pattern: "^(Screenshot|螢幕擷取畫面|截圖).*"
+        - filename_pattern: ".*截圖.*\\.(png|jpg)$"
+    actions:
+      - set_category: "Screenshots"
+      - add_tags: ["截圖"]
+      - extract_ocr_text: true
+    confidence: 0.95
+
+  # 下載檔案整理
+  - name: "下載檔案整理"
+    priority: 5
+    enabled: true
+    conditions:
+      all_of:
+        - path_contains: ["Downloads", "下載"]
+        - age_days: "> 7"
+    actions:
+      - set_category: "Downloads/Archive"
+      - add_tags: ["舊下載"]
+    confidence: 0.7
+
+  # 發票和收據
+  - name: "發票和收據"
+    priority: 10
+    enabled: true
+    conditions:
+      any_of:
+        - filename_contains: ["發票", "收據", "invoice", "receipt"]
+        - ocr_contains: ["發票", "統一編號", "總金額", "invoice"]
+    actions:
+      - set_category: "Finance/Receipts"
+      - add_tags: ["財務", "發票"]
+      - mark_important: true
+    confidence: 0.9
+
+  # 合約文件
+  - name: "合約文件"
+    priority: 10
+    enabled: true
+    conditions:
+      any_of:
+        - filename_contains: ["合約", "contract", "協議", "agreement"]
+        - content_contains: ["甲方", "乙方", "簽約", "契約"]
+    actions:
+      - set_category: "Legal/Contracts"
+      - add_tags: ["法律", "合約", "重要"]
+      - mark_important: true
+    confidence: 0.85
+
+  # 身份證明文件
+  - name: "身份證明文件"
+    priority: 10
+    enabled: true
+    conditions:
+      any_of:
+        - filename_contains: ["身分證", "護照", "駕照", "passport", "ID"]
+        - ocr_contains: ["中華民國", "身分證", "護照", "Passport"]
+    actions:
+      - set_category: "Personal/Documents/ID"
+      - add_tags: ["身份證明", "重要", "隱私"]
+      - mark_important: true
+      - mark_sensitive: true
+    confidence: 0.95
+
+  # 履歷和求職文件
+  - name: "履歷和求職文件"
+    priority: 7
+    enabled: true
+    conditions:
+      any_of:
+        - filename_contains: ["履歷", "CV", "resume", "求職"]
+        - content_contains: ["工作經歷", "學歷", "專業技能"]
+    actions:
+      - set_category: "Career"
+      - add_tags: ["履歷", "求職"]
+    confidence: 0.8
+
+  # 掃描檔案
+  - name: "掃描檔案"
+    priority: 6
+    enabled: true
+    conditions:
+      any_of:
+        - filename_pattern: "^(Scan|掃描).*"
+        - filename_contains: ["scanner", "掃描器"]
+    actions:
+      - set_category: "Scanned_Documents"
+      - add_tags: ["掃描"]
+      - extract_ocr_text: true
+    confidence: 0.9
+
+  # 程式專案
+  - name: "程式專案"
+    priority: 7
+    enabled: true
+    conditions:
+      any_of:
+        - has_file_in_folder: ["package.json", "requirements.txt", "pom.xml"]
+        - path_contains: ["projects", "code", "dev", "開發"]
+    actions:
+      - set_category: "Development/Projects"
+      - add_tags: ["開發", "程式"]
+    confidence: 0.8
+
+  # 備份檔案
+  - name: "備份檔案"
+    priority: 4
+    enabled: true
+    conditions:
+      any_of:
+        - filename_contains: ["backup", "備份", "bak"]
+        - path_contains: ["Backup", "備份"]
+    actions:
+      - set_category: "Backups"
+      - add_tags: ["備份"]
+    confidence: 0.85
+
+  # 臨時檔案
+  - name: "臨時檔案"
+    priority: 3
+    enabled: true
+    conditions:
+      any_of:
+        - filename_pattern: ".*\\.(tmp|temp)$"
+        - filename_contains: ["temp", "臨時"]
+    actions:
+      - set_category: "Temp"
+      - add_tags: ["臨時", "可刪除"]
+      - suggest_delete: true
+    confidence: 0.9
+
+# ========================================
+# 智慧標籤規則
+# ========================================
+auto_tagging_rules:
+  # 重要性標籤
+  - tag: "重要"
+    enabled: true
+    conditions:
+      any_of:
+        - filename_contains: ["重要", "important", "urgent", "緊急"]
+        - folder_contains: ["Important", "重要"]
+    confidence: 0.8
+
+  - tag: "待處理"
+    enabled: true
+    conditions:
+      any_of:
+        - filename_contains: ["TODO", "待辦", "待處理", "pending"]
+    confidence: 0.85
+
+  # 財務相關
+  - tag: "財務"
+    enabled: true
+    conditions:
+      any_of:
+        - filename_contains: ["發票", "收據", "報稅", "invoice", "receipt", "tax"]
+        - ocr_contains: ["發票", "統一編號", "金額", "NT$"]
+    confidence: 0.85
+
+  - tag: "銀行"
+    enabled: true
+    conditions:
+      any_of:
+        - filename_contains: ["銀行", "bank", "帳戶", "account"]
+        - ocr_contains: ["銀行", "帳號", "存款"]
+    confidence: 0.8
+
+  # 工作相關
+  - tag: "會議"
+    enabled: true
+    conditions:
+      any_of:
+        - filename_contains: ["會議", "meeting", "議程", "agenda"]
+        - content_contains: ["會議記錄", "討論事項"]
+    confidence: 0.85
+
+  - tag: "報告"
+    enabled: true
+    conditions:
+      any_of:
+        - filename_contains: ["報告", "report", "分析", "analysis"]
+    confidence: 0.8
+
+  # 教育相關
+  - tag: "教育"
+    enabled: true
+    conditions:
+      any_of:
+        - filename_contains: ["課程", "教材", "lecture", "course"]
+        - path_contains: ["Education", "教育", "課程"]
+    confidence: 0.75
+
+  - tag: "作業"
+    enabled: true
+    conditions:
+      any_of:
+        - filename_contains: ["作業", "homework", "assignment"]
+    confidence: 0.85
+
+  # 家庭相關
+  - tag: "家庭"
+    enabled: true
+    conditions:
+      any_of:
+        - filename_contains: ["家庭", "family", "家人"]
+        - path_contains: ["Family", "家庭"]
+        - exif_keywords_contain: ["family", "家庭"]
+    confidence: 0.8
+
+  # 旅遊相關
+  - tag: "旅遊"
+    enabled: true
+    conditions:
+      any_of:
+        - filename_contains: ["旅遊", "travel", "trip", "vacation"]
+        - path_contains: ["Travel", "旅遊", "假期"]
+        - has_gps_data: true
+    confidence: 0.75
+
+  # 健康相關
+  - tag: "健康"
+    enabled: true
+    conditions:
+      any_of:
+        - filename_contains: ["醫療", "健康", "medical", "health"]
+        - ocr_contains: ["醫院", "診所", "處方"]
+    confidence: 0.8
+
+  # 保險相關
+  - tag: "保險"
+    enabled: true
+    conditions:
+      any_of:
+        - filename_contains: ["保險", "insurance"]
+        - content_contains: ["保單", "理賠"]
+    confidence: 0.85
+
+  # 專案相關
+  - tag: "專案"
+    enabled: true
+    conditions:
+      any_of:
+        - path_contains: ["Project", "專案"]
+        - filename_contains: ["專案", "project"]
+    confidence: 0.75
+
+# ========================================
+# 特殊處理規則
+# ========================================
+special_rules:
+  # 大檔案處理
+  large_files:
+    enabled: true
+    size_threshold_mb: 500
+    actions:
+      - add_tags: ["大檔案"]
+      - skip_content_analysis: true
+
+  # 隱私檔案保護
+  sensitive_files:
+    enabled: true
+    patterns:
+      - ".*password.*"
+      - ".*私密.*"
+      - ".*private.*"
+    actions:
+      - mark_sensitive: true
+      - encrypt_metadata: true
+      - add_tags: ["隱私", "敏感"]
+
+  # 重複檔案處理
+  duplicates:
+    enabled: true
+    actions:
+      - mark_duplicate: true
+      - add_tags: ["重複"]
+      - suggest_review: true
+
+# ========================================
+# 日期格式設定
+# ========================================
+date_patterns:
+  # 檔名中的日期模式
+  filename_date_formats:
+    - "YYYY-MM-DD"
+    - "YYYYMMDD"
+    - "YYYY_MM_DD"
+    - "DD-MM-YYYY"
+    - "MM-DD-YYYY"
+
+  # 月份名稱對應
+  month_names:
+    "01": "01_January"
+    "02": "02_February"
+    "03": "03_March"
+    "04": "04_April"
+    "05": "05_May"
+    "06": "06_June"
+    "07": "07_July"
+    "08": "08_August"
+    "09": "09_September"
+    "10": "10_October"
+    "11": "11_November"
+    "12": "12_December"
+
+# ========================================
+# 進階設定
+# ========================================
+advanced:
+  # 機器學習模型（未來功能）
+  ml_models:
+    enabled: false
+    text_classification_model: null
+    image_classification_model: null
+
+  # 自訂腳本
+  custom_scripts:
+    enabled: false
+    script_directory: "./scripts"
+
+  # Webhook（整合其他服務）
+  webhooks:
+    enabled: false
+    on_file_added: null
+    on_file_categorized: null

@@ -1,0 +1,41 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(copy config.example.yaml config.yaml)",
+      "Bash(copy rules.example.yaml rules.yaml)",
+      "Bash(cp config.example.yaml config.yaml)",
+      "Bash(cp rules.example.yaml rules.yaml)",
+      "Bash(pip list:*)",
+      "Bash(pip install:*)",
+      "Bash(python test_basic.py)",
+      "Bash(rm -f test_db.db)",
+      "Bash(python -c \":*)",
+      "Bash(cd:*)",
+      "Bash(python main.py init)",
+      "Bash(python main.py scan --dry-run --verbose)",
+      "Bash(python main.py scan)",
+      "Bash(python main.py stats)",
+      "Bash(python main.py search \"README\")",
+      "Bash(timeout 5 python main.py web)",
+      "Bash(python main.py web)",
+      "Bash(curl -s http://127.0.0.1:8080/api/stats)",
+      "Bash(python -m json.tool)",
+      "Bash(curl -s \"http://127.0.0.1:8080/api/search?q=README\")",
+      "Bash(python main.py scan --dry-run)",
+      "Bash(python main.py search \"BI決策\")",
+      "Bash(curl -s \"http://127.0.0.1:8080/api/search?q=合約\")",
+      "Bash(curl -s \"http://127.0.0.1:8080/api/search?q=工作\")",
+      "Bash(npm --version)",
+      "Bash(npm create:*)",
+      "Bash(npm install:*)",
+      "Bash(npx tailwindcss:*)",
+      "Bash(npm run:*)",
+      "Bash(start:*)",
+      "Bash(npm uninstall:*)",
+      "Bash(npm list:*)",
+      "Bash(git init:*)",
+      "Bash(git remote:*)",
+      "Bash(git add:*)"
+    ]
+  }
+}
